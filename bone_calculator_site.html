@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bone Profit Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #121212;
+      color: #ffffff;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      background: #1e1e1e;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(255,255,255,0.05);
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0 15px;
+      border: 1px solid #444;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: #fff;
+    }
+    .result {
+      background: #2e2e4a;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+    label { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>DonutSMP Skeleton Spawner Calculator</h2>
+
+    <label>Price per bone:</label>
+    <input type="number" id="bonePrice" placeholder="e.g. 2" />
+
+    <label>Amount of bones you buy:</label>
+    <input type="number" id="bonesBought" placeholder="e.g. 5000" />
+
+    <div class="result" id="boneBlocks">Bone blocks: 0</div>
+    <div class="result" id="stacks">Stacks: 0</div>
+    <div class="result" id="shulkers">Shulkers: 0</div>
+
+    <label>Sell price per shulker:</label>
+    <input type="number" id="sellPrice" placeholder="e.g. 500k" />
+
+    <div class="result" id="profit">Profit: 0</div>
+
+  </div>
+
+  <script>
+    const bonePrice = document.getElementById("bonePrice");
+    const bonesBought = document.getElementById("bonesBought");
+    const sellPrice = document.getElementById("sellPrice");
+
+    const boneBlocks = document.getElementById("boneBlocks");
+    const stacks = document.getElementById("stacks");
+    const shulkers = document.getElementById("shulkers");
+    const profit = document.getElementById("profit");
+
+    function calculate() {
+      const price = Number(bonePrice.value);
+      const bones = Number(bonesBought.value);
+      const sell = Number(sellPrice.value);
+
+      // 1 bone -> 3 bone meal
+      const boneMeal = bones * 3;
+
+      // 9 bone meal -> 1 bone block
+      const blocks = Math.floor(boneMeal / 9);
+
+      // stacks & shulkers
+      const stackCount = blocks / 64;
+      const shulkerCount = stackCount / 27;
+
+      // cost and profit
+      const totalCost = bones * price;
+      // Use fractional shulkers for realistic profit
+      const totalSell = shulkerCount * (sell * 1000);
+      const totalProfit = totalSell - totalCost;
+
+      boneBlocks.textContent = `Bone blocks: ${blocks}`;
+      stacks.textContent = `Stacks: ${stackCount.toFixed(2)}`;
+      shulkers.textContent = `Shulkers: ${shulkerCount.toFixed(2)}`;
+
+      const format = (num) => {
+        if (Math.abs(num) >= 1_000_000_000) return (num/1_000_000_000).toFixed(2) + 'B';
+        if (Math.abs(num) >= 1_000_000) return (num/1_000_000).toFixed(2) + 'M';
+        if (Math.abs(num) >= 1_000) return (num/1_000).toFixed(2) + 'K';
+        return num;
+      };
+      profit.textContent = `Profit: ${format(totalProfit)}`;
+    }
+
+    bonePrice.addEventListener("input", calculate);
+    bonesBought.addEventListener("input", calculate);
+    sellPrice.addEventListener("input", calculate);
+  </script>
+</body>
+</html>
